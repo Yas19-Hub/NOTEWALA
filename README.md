@@ -7,7 +7,6 @@
 ![Status](https://img.shields.io/badge/Status-Continuously%20Learning-brightgreen?style=for-the-badge)
 
 ## 📖 About This Repository
-
 Welcome to my **SQL & Python Learning Notes** repository!
 
 This repository contains my personal notes, code examples, important concepts, and practice questions related to Python programming and SQL.
