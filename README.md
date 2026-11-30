@@ -27,7 +27,6 @@ Whether you are a beginner, student, developer, or someone preparing for technic
 - Write and optimize SQL queries.
 - Practise coding problems and interview questions.
 - Build a strong foundation for software development.
-
 ## 🐍 Python Topics
 
 | No. | Topic |
