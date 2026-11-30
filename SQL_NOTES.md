@@ -5,7 +5,6 @@
 > **Dialect note:** Examples use mostly standard SQL and common MySQL/PostgreSQL syntax. Small differences exist between database systems; check your DBMS documentation when needed.
 
 ## Table of Contents
-
 1. [Introduction to SQL](#1-introduction-to-sql)
 2. [Database Basics](#2-database-basics)
 3. [SQL Command Categories](#3-sql-command-categories)
