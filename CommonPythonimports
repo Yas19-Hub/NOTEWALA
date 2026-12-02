@@ -6,3 +6,4 @@ from itertools import combinations, permutations, product, accumulate
 from functools import reduce, lru_chahe
 
 from functools
+import reduce
