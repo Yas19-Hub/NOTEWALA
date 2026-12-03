@@ -1,0 +1,443 @@
+# Application Programming Interfaces (APIs)
+
+*For a 4th-year B.E. student in Artificial Intelligence and Data Science*
+
+> These notes use **API** to mean **Application Programming Interface**, the standard meaning in software engineering. If your course uses API for a different topic, share the course title or syllabus and I can adapt them.
+
+## 1. What is an API?
+
+An **Application Programming Interface (API)** is a defined way for one software component to request data or actions from another. It specifies what requests are allowed, what information they must contain, and what responses or errors the caller can expect.
+
+An API acts like a contract between a **client** and a **provider**:
+
+- The **client** makes a request.
+- The **provider** processes it.
+- The **API** defines how to make the request and interpret the response.
+
+The client does not need to know how the provider implements the requested operation internally.
+
+### Simple analogy
+
+A restaurant menu lists dishes a customer can order and what they cost. The customer does not need to know the kitchen’s internal process. In software, an API is like the menu, a request is like an order, and the response is like the prepared dish.
+
+### Example
+
+A weather app asks a weather service for the forecast in a city. The app sends a request with the city name; the service responds with weather data, often in JSON.
+
+## 2. Essential prerequisites
+
+### Client and server
+
+A **client** requests a service. A **server** receives the request, performs work, and returns a response. A phone app can be a client, while a cloud service is a server.
+
+### Network and HTTP
+
+Many APIs use **HTTP** (Hypertext Transfer Protocol), the request-response protocol also used by web browsers. HTTPS is HTTP protected by TLS encryption.
+
+### Data formats
+
+APIs need a format for exchanging data. **JSON** is widely used because it is readable and supported by most programming languages.
+
+```json
+{
+  "city": "Pune",
+  "temperature_c": 29.5,
+  "condition": "cloudy"
+}
+```
+
+JSON has objects (key-value pairs), arrays (ordered lists), strings, numbers, booleans, and `null`.
+
+## 3. API types and styles
+
+These categories describe different aspects of an API; they are not always mutually exclusive.
+
+### Based on who can use them
+
+- **Public API:** intended for use by external developers, usually subject to terms and access limits.
+- **Private/internal API:** used within an organization or system.
+- **Partner API:** shared with selected external organizations under agreed conditions.
+
+### Based on where they operate
+
+- **Web API:** accessed over a network, commonly using HTTP.
+- **Library API:** functions or classes exposed by a software library.
+- **Operating-system API:** services applications use to interact with the OS, such as file or device operations.
+
+### Common web API styles
+
+- **REST:** organizes access around resources and uses standard HTTP methods.
+- **RPC (Remote Procedure Call):** exposes operations or procedures that a client invokes remotely.
+- **GraphQL:** lets clients request specific fields from a graph-shaped data model.
+- **gRPC:** a high-performance remote procedure call framework often used between services.
+
+## 4. How an HTTP API request works
+
+### Request-response flow
+
+```text
+Client
+  |
+  | 1. HTTP request
+  |    method + URL + headers + optional body
+  v
+API server
+  | 2. Validate, authenticate, process
+  | 3. Read/write data or call another service
+  |
+  | 4. HTTP response
+  |    status code + headers + optional body
+  v
+Client
+```
+
+### Parts of an HTTP request
+
+1. **Method:** the intended operation, such as `GET` or `POST`.
+2. **URL:** identifies the endpoint (the API address for a particular operation).
+3. **Path parameters:** identify a resource within the path.
+4. **Query parameters:** add filters or options to the URL.
+5. **Headers:** carry metadata such as content type or authentication.
+6. **Body:** carries data, commonly with `POST`, `PUT`, or `PATCH`.
+
+Example:
+
+```http
+GET /v1/students/42?include=courses HTTP/1.1
+Host: api.example.edu
+Accept: application/json
+Authorization: Bearer <token>
+```
+
+- `/v1/students/42` is the path.
+- `42` identifies a student.
+- `include=courses` is a query parameter.
+- `Accept` says the client can receive JSON.
+- `Authorization` carries a credential.
+
+### Parts of an HTTP response
+
+A response usually includes:
+
+- A **status code** indicating the result.
+- **Headers** describing the response.
+- An optional **body** containing data or error details.
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"id": 42, "name": "Asha"}
+```
+
+## 5. HTTP methods
+
+In a REST-style API, methods typically express the operation on a resource.
+
+| Method | Typical purpose | Example |
+|---|---|---|
+| `GET` | Read a resource | Get student 42 |
+| `POST` | Create a resource or submit an operation | Create a student |
+| `PUT` | Replace a resource, often as a whole | Replace student 42’s record |
+| `PATCH` | Partially update a resource | Change student 42’s email |
+| `DELETE` | Remove a resource | Delete student 42 |
+
+### Safe and idempotent operations
+
+A **safe** operation is intended to retrieve information without changing server state. `GET` should be safe.
+
+An **idempotent** operation has the same intended effect whether performed once or multiple times. `GET`, `PUT`, and `DELETE` are generally designed to be idempotent. `POST` is generally not.
+
+For example, setting a profile’s name to “Asha” with `PUT` repeatedly should leave it with the same name. Repeating a `POST` that creates an order could create multiple orders unless the API uses a mechanism such as an idempotency key.
+
+## 6. REST APIs
+
+**REST** (Representational State Transfer) is an architectural style for networked systems. A REST-style API commonly presents data as **resources** and gives them URLs.
+
+Example resource URLs:
+
+```text
+/students
+/students/42
+/students/42/courses
+```
+
+A client interacts with these resources through HTTP methods:
+
+```text
+GET    /students/42       -> retrieve student 42
+PATCH  /students/42       -> update some student details
+DELETE /students/42       -> delete student 42
+```
+
+### Common REST principles
+
+- **Client-server separation:** the client interface and server data handling are separate.
+- **Stateless requests:** each request contains the information needed to process it; the server does not rely on conversational client state from a previous request.
+- **Uniform interface:** resources and operations follow consistent conventions.
+- **Cacheability:** responses can indicate whether they may be cached.
+- **Layered system:** a client may communicate through gateways, proxies, or other intermediaries without needing to know the full arrangement.
+
+REST is not simply “JSON over HTTP.” JSON is a data format; REST is an architectural style. An API can use JSON without following REST principles.
+
+## 7. Status codes and error handling
+
+HTTP status codes are grouped by their first digit:
+
+| Range | Meaning | Examples |
+|---|---|---|
+| `2xx` | Request succeeded | `200 OK`, `201 Created`, `204 No Content` |
+| `3xx` | Redirection or cache-related response | `301 Moved Permanently`, `304 Not Modified` |
+| `4xx` | Problem with the request or the client’s access | `400 Bad Request`, `401 Unauthorized`, `403 Forbidden`, `404 Not Found`, `429 Too Many Requests` |
+| `5xx` | Server failed to handle a valid request | `500 Internal Server Error`, `503 Service Unavailable` |
+
+**401 Unauthorized** usually means the client is unauthenticated or its credentials are invalid. **403 Forbidden** means the server understood the request but the client lacks permission.
+
+A useful API error body explains the problem without exposing sensitive internal details:
+
+```json
+{
+  "error": {
+    "code": "INVALID_EMAIL",
+    "message": "The email address is not valid."
+  }
+}
+```
+
+Clients should handle errors deliberately: show a useful message, retry only when appropriate, and avoid displaying sensitive technical details.
+
+## 8. Authentication, authorization, and security
+
+**Authentication** answers: “Who or what is making this request?”
+
+**Authorization** answers: “What is this identity allowed to do?”
+
+They are related but different. Logging in may authenticate a user; checking whether that user can delete a record is authorization.
+
+### Common approaches
+
+- **API key:** a string identifying or authorizing a client. It should be protected like a credential.
+- **Bearer token:** a token sent in the `Authorization` header, often after a login or authorization flow.
+- **OAuth 2.0:** a framework for delegated authorization, such as allowing one service to access limited data from another.
+- **Mutual TLS:** both parties use certificates to authenticate each other at the transport layer.
+
+### Important security practices
+
+- Use HTTPS to protect data in transit.
+- Validate inputs on the server.
+- Apply authorization checks to every protected operation.
+- Avoid placing secrets in public source code or URLs.
+- Limit permissions and rotate credentials when needed.
+- Rate-limit requests to reduce abuse and overload.
+- Do not return private data or detailed internal error traces unnecessarily.
+
+## 9. API design concepts
+
+### Naming and consistency
+
+Use predictable resource names and consistent conventions. For example:
+
+```text
+GET /products
+GET /products/123
+```
+
+is easier to understand than a different naming pattern for every operation.
+
+### Pagination
+
+Large collections should be returned in pages rather than all at once. An API might accept parameters such as:
+
+```text
+GET /products?limit=20&offset=40
+```
+
+Here, `limit` is the number of results and `offset` is where to begin. Cursor-based pagination is another common approach and can behave better when data changes between requests.
+
+### Filtering and sorting
+
+```text
+GET /products?category=books&sort=price
+```
+
+The API should define allowed filters and sort fields clearly.
+
+### Versioning
+
+APIs may change over time. Versioning lets clients migrate without every user needing to upgrade at once.
+
+A common pattern is a version in the path:
+
+```text
+/v1/products
+/v2/products
+```
+
+Changes that break existing clients often require a new version or a planned migration.
+
+### Rate limiting
+
+A **rate limit** caps how many requests a client may make during a time window. It helps protect service capacity and ensure fair use. An API may respond with `429 Too Many Requests` when the limit is exceeded.
+
+### Documentation
+
+Good API documentation explains:
+
+- Endpoints, methods, and parameters.
+- Authentication requirements.
+- Request and response examples.
+- Possible status codes and errors.
+- Rate limits and versioning rules.
+
+The OpenAPI Specification is a widely used format for describing HTTP APIs.
+
+## 10. AI and Data Science applications
+
+APIs are useful throughout an AI&DS workflow:
+
+### Model inference API
+
+A trained model can be placed behind an API so an application can submit input and receive a prediction.
+
+```text
+POST /v1/predict
+```
+
+Request:
+
+```json
+{
+  "age": 35,
+  "monthly_spend": 1200,
+  "support_calls": 3
+}
+```
+
+Response:
+
+```json
+{
+  "churn_probability": 0.78,
+  "model_version": "2026-04"
+}
+```
+
+A prediction of `0.78` is a model output, not automatically a decision. The client or business logic decides how to use it.
+
+### Data access and pipeline APIs
+
+Data providers may expose APIs for retrieving records, submitting jobs, or checking job status. A pipeline can use APIs to exchange data between collection, processing, storage, and model-serving systems.
+
+### Model-serving considerations
+
+An inference API should define:
+
+- Expected input schema and validation rules.
+- Output format and meaning.
+- Model version or deployment identifier.
+- Behavior for missing, invalid, or out-of-range inputs.
+- Authentication, access control, and rate limits.
+- Latency and availability expectations.
+
+For batch processing, a system may accept a job and return a job ID, then let the client check its status. This is useful when computation takes too long for a single request-response exchange.
+
+## 11. Worked example: requesting a prediction
+
+Suppose a client wants a churn prediction for a customer.
+
+### Step 1: Construct the request
+
+The client sends a `POST` request to the prediction endpoint with the required features in JSON.
+
+```http
+POST /v1/predict HTTP/1.1
+Host: api.example.com
+Content-Type: application/json
+Authorization: Bearer <token>
+
+{"age": 35, "monthly_spend": 1200, "support_calls": 3}
+```
+
+### Step 2: Validate and authorize
+
+The server checks that:
+
+- The token is valid and permitted to call this endpoint.
+- The body is valid JSON.
+- Required fields exist and use acceptable types and ranges.
+
+If `age` is missing or provided as an invalid value, the server should return a useful client error rather than silently feeding malformed data to the model.
+
+### Step 3: Run inference
+
+The server transforms the input into the representation expected by the model, runs inference, and formats the result.
+
+### Step 4: Return a response
+
+The server might respond with `200 OK` and a JSON prediction. If the input is invalid, it might return `400 Bad Request`; if the server is temporarily unavailable, it might return `503 Service Unavailable`.
+
+### Step 5: Interpret the result
+
+The client uses the response according to the API contract. It should know whether the score is a probability, what class label it refers to, and whether a threshold is needed for a downstream action.
+
+## 12. Common misconceptions
+
+- **“An API is always a web API.”** No. Libraries and operating systems also expose APIs.
+- **“REST means JSON.”** No. REST describes architectural constraints; JSON is one possible data format.
+- **“Authentication and authorization are the same.”** No. Authentication establishes identity; authorization checks permitted actions.
+- **“A `200` response means the business operation succeeded.”** It means the HTTP request was handled successfully according to the server’s response. The body may still contain domain-specific results that the client must interpret.
+- **“An API is just an endpoint.”** An endpoint is one address or operation. An API includes the broader contract: endpoints, methods, formats, rules, errors, and access requirements.
+
+## 13. Practical applications
+
+- A mobile application retrieving account or product information.
+- A payment service receiving payment requests from an online store.
+- A university portal retrieving student records from a central system.
+- A data pipeline collecting data from external providers.
+- An AI application sending input to a hosted model and receiving predictions.
+- Microservices exchanging data inside a larger system.
+
+## 14. Common exam questions
+
+### Short-answer questions
+
+1. Define an API. Explain how it supports communication between software components.
+2. Distinguish between a client and a server.
+3. What is an endpoint? Explain path parameters and query parameters.
+4. What is JSON? Give an example of a JSON object.
+5. Differentiate authentication from authorization.
+6. What do HTTP status-code groups `2xx`, `4xx`, and `5xx` indicate?
+
+### Comparison questions
+
+7. Compare `PUT` and `PATCH`.
+8. Differentiate `401 Unauthorized` and `403 Forbidden`.
+9. Compare REST and RPC at a high level.
+10. Explain the difference between a public API and a private API.
+
+### Long-answer and application questions
+
+11. Draw and explain the request-response cycle of a web API.
+12. Explain common REST principles and give a set of example endpoints for a library system.
+13. Design an API endpoint for submitting data to a machine-learning model. Specify the method, request body, success response, and at least two error cases.
+14. Explain why API versioning and pagination are useful.
+15. Describe security measures that should be considered when designing an API.
+16. A client repeatedly times out while requesting predictions. Explain how status codes, retries, rate limits, and asynchronous jobs could be used to handle the situation.
+
+## 15. Short summary
+
+An API is a contract that lets software components interact through defined requests and responses. Web APIs commonly use HTTP methods, URLs, headers, status codes, and formats such as JSON. REST-style APIs organize operations around resources. Secure, well-designed APIs validate inputs, enforce authorization, handle errors clearly, document their behavior, and account for versioning and request limits. In AI&DS systems, APIs commonly connect applications and data pipelines to trained models for inference.
+
+## Quick revision points
+
+- **API:** a defined interface and contract for software interaction.
+- **Endpoint:** an address for an API operation or resource.
+- **Request:** method + URL + headers + optional body.
+- **Response:** status code + headers + optional body.
+- **GET:** read; **POST:** create or submit; **PUT:** replace; **PATCH:** partial update; **DELETE:** remove.
+- **Authentication:** establish identity. **Authorization:** check permissions.
+- **REST:** an architectural style often built on HTTP; JSON is only a data format.
+- **`2xx`:** success; **`4xx`:** request/access issue; **`5xx`:** server issue.
+- **Pagination:** return large results in manageable portions.
+- **Rate limiting:** restrict request frequency.
+- **AI inference API:** validates inputs, runs a model, and returns a prediction under a documented contract.
