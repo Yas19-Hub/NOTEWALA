@@ -6,7 +6,6 @@
 ## 1. What is an API?
 
 An **Application Programming Interface (API)** is a defined way for one software component to request data or actions from another. It specifies what requests are allowed, what information they must contain, and what responses or errors the caller can expect.
-
 An API acts like a contract between a **client** and a **provider**:
 
 - The **client** makes a request.
