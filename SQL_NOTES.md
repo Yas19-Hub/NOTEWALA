@@ -923,7 +923,6 @@ Follow this order:
 - [LeetCode Database Problems](https://leetcode.com/problemset/database/)
 
 ## Final Study Tips
-
 - Practise queries by typing them yourself instead of only reading them.
 - Learn JOINs, GROUP BY, subqueries, and window functions for interview preparation.
 - Use a test database before running `UPDATE`, `DELETE`, `DROP`, or `TRUNCATE`.
